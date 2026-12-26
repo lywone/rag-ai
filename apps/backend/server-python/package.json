@@ -1,0 +1,16 @@
+{
+    "name": "@yw-rag-ai/server-python",
+    "version": "0.1.0",
+    "private": true,
+    "scripts": {
+        "dev": "uv run uvicorn app.main:app --reload --reload-dir app --reload-dir scripts --host 0.0.0.0 --port 3001",
+        "db:migrate": "uv run python scripts/migrate.py",
+        "build": "uv run python -m compileall -q app",
+        "test": "uv run pytest",
+        "typecheck": "uv run mypy app tests",
+        "lint": "uv run ruff check . && uv run ruff format --check .",
+        "format": "uv run ruff check --fix . && uv run ruff format .",
+        "format:check": "uv run ruff format --check .",
+        "clean": "find app tests -type d -name __pycache__ -prune -exec rm -rf {} +"
+    }
+}

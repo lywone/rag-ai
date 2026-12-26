@@ -1,0 +1,12 @@
+**/node_modules/**
+**/dist/**
+**/build/**
+**/coverage/**
+**/.turbo/**
+**/*.tsbuildinfo
+pnpm-lock.yaml
+apps/backend/server-python/uv.lock
+yw-docs/**
+yw-rag-ai-raw/**
+.devcontainer/data/**
+.devcontainer/postgresql_data/**

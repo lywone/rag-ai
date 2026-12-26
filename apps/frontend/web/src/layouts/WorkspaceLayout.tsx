@@ -1,0 +1,134 @@
+/*
+ *   Copyright (c) 2026 LYY
+ *   All rights reserved.
+ */
+
+import { Database, LogOut, MessageCircleQuestion, SearchCode } from 'lucide-react'
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
+
+import {
+    Avatar,
+    AvatarFallback,
+    Button,
+    Sidebar,
+    SidebarContent,
+    SidebarFooter,
+    SidebarGroup,
+    SidebarGroupLabel,
+    SidebarHeader,
+    SidebarInset,
+    SidebarMenu,
+    SidebarMenuButton,
+    SidebarMenuItem,
+    SidebarProvider,
+    SidebarRail,
+    useSidebar,
+} from '../components/ui'
+import { useToast } from '../hooks/use-toast'
+import { clearAuthSession, getStoredUsername } from '../lib/auth-session'
+import { logout } from '../services/auth'
+
+function WorkspaceSidebar() {
+    const location = useLocation()
+    const navigate = useNavigate()
+    const { toast } = useToast()
+    const { isMobile, setOpenMobile } = useSidebar()
+    const username = getStoredUsername()?.trim() || 'YW用户'
+    const navigationItems = [
+        { label: '知识库', to: '/knowledge-bases', icon: Database },
+        { label: '检索调试', to: '/debug', icon: SearchCode },
+        { label: '知识问答', to: '/qa', icon: MessageCircleQuestion },
+    ]
+
+    const closeMobileSidebar = () => {
+        if (isMobile) {
+            setOpenMobile(false)
+        }
+    }
+
+    const handleLogout = () => {
+        const redirect = `${location.pathname}${location.search}`
+
+        void logout().catch(() => undefined)
+        clearAuthSession()
+        toast({ title: '退出登录' })
+        navigate(`/account/login?redirect=${encodeURIComponent(redirect)}`, { replace: true })
+    }
+
+    return (
+        <Sidebar>
+            <SidebarHeader>
+                <div className="flex h-14 items-center px-2 lg:h-[60px]">
+                    <NavLink
+                        to="/knowledge-bases"
+                        className="flex min-w-0 items-center gap-2"
+                        aria-label="YW知识库首页"
+                        onClick={closeMobileSidebar}
+                    >
+                        <img src="/logo.png" alt="" className="size-8 shrink-0 rounded-lg" />
+                        <span className="truncate text-lg font-semibold">YW知识库</span>
+                    </NavLink>
+                </div>
+            </SidebarHeader>
+
+            <SidebarContent>
+                <SidebarGroup>
+                    <SidebarGroupLabel>工作台</SidebarGroupLabel>
+                    <SidebarMenu>
+                        {navigationItems.map(item => {
+                            const isActive =
+                                location.pathname === item.to ||
+                                (item.to === '/knowledge-bases' && location.pathname.startsWith('/knowledge-bases/'))
+                            const Icon = item.icon
+
+                            return (
+                                <SidebarMenuItem key={item.to}>
+                                    <SidebarMenuButton asChild isActive={isActive}>
+                                        <NavLink to={item.to} onClick={closeMobileSidebar}>
+                                            <Icon />
+                                            <span>{item.label}</span>
+                                        </NavLink>
+                                    </SidebarMenuButton>
+                                </SidebarMenuItem>
+                            )
+                        })}
+                    </SidebarMenu>
+                </SidebarGroup>
+            </SidebarContent>
+
+            <SidebarFooter>
+                <SidebarMenu>
+                    <SidebarMenuItem>
+                        <div className="flex h-12 items-center gap-3 px-2">
+                            <Avatar className="size-8">
+                                <AvatarFallback className="text-xs font-medium">{username.slice(0, 1).toUpperCase()}</AvatarFallback>
+                            </Avatar>
+                            <div className="min-w-0 leading-tight">
+                                <p className="truncate text-sm font-medium">{username}</p>
+                                <p className="truncate text-xs text-muted-foreground">YW</p>
+                            </div>
+                        </div>
+                    </SidebarMenuItem>
+                    <SidebarMenuItem>
+                        <Button variant="outline" size="sm" className="mt-1 w-full" onClick={handleLogout}>
+                            <LogOut />
+                            退出登录
+                        </Button>
+                    </SidebarMenuItem>
+                </SidebarMenu>
+            </SidebarFooter>
+            <SidebarRail />
+        </Sidebar>
+    )
+}
+
+export function WorkspaceLayout() {
+    return (
+        <SidebarProvider>
+            <WorkspaceSidebar />
+            <SidebarInset className="h-svh">
+                <Outlet />
+            </SidebarInset>
+        </SidebarProvider>
+    )
+}
